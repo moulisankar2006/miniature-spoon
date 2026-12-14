@@ -1,0 +1,250 @@
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+struct Student {
+    char name[50];
+    char username[30];
+    char password[30];
+    int marks;
+};
+
+struct Student students[MAX];
+int studentCount = 0;
+
+char *questions[] = {
+    "Which language is used for system programming?",
+    "Who developed C language?",
+    "Which symbol ends a statement in C?",
+    "Which function is the starting point of C?",
+    "Which data type stores integer values?"
+};
+
+char *options[][4] = {
+    {"1. HTML", "2. C", "3. CSS", "4. XML"},
+    {"1. Dennis Ritchie", "2. James Gosling",
+     "3. Bjarne Stroustrup", "4. Guido"},
+    {"1. .", "2. :", "3. ;", "4. ,"},
+    {"1. start()", "2. main()", "3. run()", "4. begin()"},
+    {"1. float", "2. char", "3. int", "4. double"}
+};
+
+int answers[] = {2, 1, 3, 2, 3};
+
+void registerStudent() {
+    if (studentCount >= MAX) {
+        printf("\nStudent limit reached!\n");
+        return;
+    }
+
+    printf("\n--- Student Registration ---\n");
+
+    printf("Enter Name: ");
+    scanf(" %49[^\n]", students[studentCount].name);
+
+    printf("Create Username: ");
+    scanf("%29s", students[studentCount].username);
+
+    printf("Create Password: ");
+    scanf("%29s", students[studentCount].password);
+
+    students[studentCount].marks = -1;
+
+    studentCount++;
+
+    printf("\nRegistration Successful!\n");
+}
+
+int studentLogin() {
+    char username[30], password[30];
+
+    printf("\n--- Student Login ---\n");
+
+    printf("Enter Username: ");
+    scanf("%29s", username);
+
+    printf("Enter Password: ");
+    scanf("%29s", password);
+
+    for (int i = 0; i < studentCount; i++) {
+        if (strcmp(username, students[i].username) == 0 &&
+            strcmp(password, students[i].password) == 0) {
+            printf("\nLogin Successful!\n");
+            return i;
+        }
+    }
+
+    printf("\nInvalid Username or Password!\n");
+    return -1;
+}
+
+void takeExam(int index) {
+    int choice;
+    int score = 0;
+
+    printf("\n===== ONLINE EXAMINATION =====\n");
+    printf("Total Questions: 5\n");
+    printf("Each Question: 1 Mark\n\n");
+
+    for (int i = 0; i < 5; i++) {
+        printf("\nQ%d. %s\n", i + 1, questions[i]);
+
+        for (int j = 0; j < 4; j++) {
+            printf("%s\n", options[i][j]);
+        }
+
+        printf("Enter your answer (1-4): ");
+        scanf("%d", &choice);
+
+        if (choice == answers[i]) {
+            score++;
+        }
+        else if (choice < 1 || choice > 4) {
+            printf("Invalid option!\n");
+        }
+    }
+
+    students[index].marks = score;
+
+    printf("\n===== EXAM RESULT =====\n");
+    printf("Student Name: %s\n", students[index].name);
+    printf("Total Marks: %d / 5\n", score);
+    printf("Percentage: %.2f%%\n", (score / 5.0) * 100);
+
+    if (score >= 3) {
+        printf("Result: PASS\n");
+    } else {
+        printf("Result: FAIL\n");
+    }
+}
+
+void viewResult(int index) {
+    printf("\n--- Student Result ---\n");
+
+    if (students[index].marks == -1) {
+        printf("You have not attended the exam.\n");
+        return;
+    }
+
+    printf("Name: %s\n", students[index].name);
+    printf("Marks: %d/5\n", students[index].marks);
+    printf("Percentage: %.2f%%\n",
+           students[index].marks * 20.0);
+
+    if (students[index].marks >= 3)
+        printf("Status: PASS\n");
+    else
+        printf("Status: FAIL\n");
+}
+
+void adminLogin() {
+    char username[30], password[30];
+
+    printf("\n--- Admin Login ---\n");
+    printf("Username: ");
+    scanf("%29s", username);
+
+    printf("Password: ");
+    scanf("%29s", password);
+
+    if (strcmp(username, "admin") == 0 &&
+        strcmp(password, "1234") == 0) {
+
+        printf("\nAdmin Login Successful!\n");
+
+        printf("\n--- All Student Results ---\n");
+
+        for (int i = 0; i < studentCount; i++) {
+            printf("\nName: %s\n", students[i].name);
+
+            if (students[i].marks == -1) {
+                printf("Exam: Not Attended\n");
+            } else {
+                printf("Marks: %d/5\n", students[i].marks);
+                printf("Percentage: %.2f%%\n",
+                       students[i].marks * 20.0);
+            }
+        }
+
+    } else {
+        printf("\nInvalid Admin Login!\n");
+    }
+}
+
+int main() {
+    int choice, index, studentChoice;
+
+    do {
+        printf("\n\n================================\n");
+        printf("   ONLINE EXAMINATION SYSTEM\n");
+        printf("================================\n");
+        printf("1. Student Registration\n");
+        printf("2. Student Login\n");
+        printf("3. Admin Login\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+            case 1:
+                registerStudent();
+                break;
+
+            case 2:
+                index = studentLogin();
+
+                if (index != -1) {
+                    do {
+                        printf("\n--- Student Dashboard ---\n");
+                        printf("1. Attend Exam\n");
+                        printf("2. View Result\n");
+                        printf("3. Logout\n");
+                        printf("Enter choice: ");
+
+                        scanf("%d", &studentChoice);
+
+                        switch (studentChoice) {
+                            case 1:
+                                if (students[index].marks == -1)
+                                    takeExam(index);
+                                else
+                                    printf("You have already attended the exam!\n");
+                                break;
+
+                            case 2:
+                                viewResult(index);
+                                break;
+
+                            case 3:
+                                printf("Logged Out Successfully!\n");
+                                break;
+
+                            default:
+                                printf("Invalid Choice!\n");
+                        }
+
+                    } while (studentChoice != 3);
+                }
+                break;
+
+            case 3:
+                adminLogin();
+                break;
+
+            case 4:
+                printf("\nThank You!\n");
+                printf("Exiting Online Examination System...\n");
+                break;
+
+            default:
+                printf("\nInvalid Choice! Try Again.\n");
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
